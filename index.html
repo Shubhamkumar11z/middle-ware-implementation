@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Middleware Demo</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>Middleware Implementation Demo</h1>
+
+    <!-- LOGIN SECTION -->
+    <div class="card">
+        <h2>Login</h2>
+        <input type="text" id="username" placeholder="Enter Username">
+        <input type="password" id="password" placeholder="Enter Password">
+        <button onclick="login()">Login</button>
+        <p id="loginStatus"></p>
+    </div>
+
+    <!-- PROTECTED ROUTE -->
+    <div class="card">
+        <h2>Protected Route</h2>
+        <button onclick="getProtected()">Access Protected Data</button>
+        <p id="protectedData"></p>
+    </div>
+
+    <!-- LOGS DISPLAY -->
+    <div class="card">
+        <h2>Request Logs</h2>
+        <div id="logs"></div>
+    </div>
+</div>
+
+<script>
+let token = "";
+
+// LOGIN FUNCTION
+async function login() {
+    const username = document.getElementById("username").value;
+    const password = document.getElementById("password").value;
+
+    try {
+        const res = await fetch("http://localhost:3000/login", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({ username, password })
+        });
+
+        const data = await res.json();
+
+        if(res.status === 200){
+            token = data.token;
+            document.getElementById("loginStatus").innerText = "Login Successful ✅";
+        } else {
+            document.getElementById("loginStatus").innerText = "Unauthorized ❌";
+        }
+
+        addLog("Login Attempt");
+    } catch(err){
+        document.getElementById("loginStatus").innerText = "Server Error ⚠️";
+    }
+}
+
+// PROTECTED ROUTE
+async function getProtected() {
+    try {
+        const res = await fetch("http://localhost:3000/protected", {
+            headers: {
+                "Authorization": "Bearer " + token
+            }
+        });
+
+        const data = await res.json();
+
+        if(res.status === 200){
+            document.getElementById("protectedData").innerText = data.message;
+        } else {
+            document.getElementById("protectedData").innerText = "401 Unauthorized ❌";
+        }
+
+        addLog("Protected Route Access");
+    } catch(err){
+        document.getElementById("protectedData").innerText = "Server Error ⚠️";
+    }
+}
+
+// LOG DISPLAY
+function addLog(message){
+    const logBox = document.getElementById("logs");
+    const log = document.createElement("p");
+    log.innerText = new Date().toLocaleTimeString() + " - " + message;
+    logBox.appendChild(log);
+}
+</script>
+
+</body>
+</html>
